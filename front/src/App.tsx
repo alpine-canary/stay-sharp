@@ -261,7 +261,7 @@ export function App({ store: givenStore, client: givenClient }: AppProps = {}) {
               }}
             />
           ) : (
-            <ChooseLevelFirst />
+            <ChooseLevelFirst title="Play today's set" />
           ))}
         {route.view === "result" && (
           <Result
@@ -300,7 +300,7 @@ export function App({ store: givenStore, client: givenClient }: AppProps = {}) {
               }}
             />
           ) : (
-            <ChooseLevelFirst />
+            <ChooseLevelFirst title="Practise past questions" />
           ))}
         {route.view === "privacy" && <Privacy />}
         {route.view === "account" && (
@@ -382,10 +382,10 @@ function StorageNotice({
   );
 }
 
-function ChooseLevelFirst() {
+function ChooseLevelFirst({ title }: { title: string }) {
   return (
     <section className="card narrow">
-      <h1 className="text-3xl">Choose a level first</h1>
+      <h1 className="text-3xl">{title}</h1>
       <p>
         <Link href="/">Go to today's set</Link> and pick Starter, Junior or
         Senior.

@@ -5,9 +5,9 @@ import { PAGES, render } from "./prerender";
 
 const HEADINGS: Record<string, RegExp> = {
   "/": /Today('|&#x27;)s set/,
-  "/play": /Choose a level first/,
+  "/play": /<h1[^>]*>Play today('|&#x27;)s set<\/h1>/,
   "/result?play=prerender": /Loading your result/,
-  "/practice": /Choose a level first/,
+  "/practice": /<h1[^>]*>Practise past questions<\/h1>/,
   "/privacy": /What we keep, and where/,
   "/account": /<h1[^>]*>Are you 16 or older\?<\/h1>/,
   "/c/AAAAAAAAAAAA": /Loading the challenge/,
