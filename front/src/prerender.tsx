@@ -44,3 +44,5 @@ export function render(url: string): string {
     else scope.window = before;
   }
 }
+
+export { HEADS, applyHead, sitemap } from "./pageHead";
