@@ -357,6 +357,40 @@ code {
   font-size: 15px;
 }
 
+.hint.missing {
+  color: var(--half);
+}
+
+/* The numbered steps of a question with code lines: the badge speaks the language of the
+   A/B/C/D keys and fills in once the step is done (design 2026-11-29). */
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font: 600 15px/1.4 var(--body);
+  color: var(--ink);
+}
+
+.step .k {
+  font: 600 13px/1.9 var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  min-width: 26px;
+  text-align: center;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.step.done .k {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+
 .lead {
   font-size: 19px;
   color: var(--muted);
@@ -698,9 +732,10 @@ code {
 .ln {
   display: flex;
   text-align: left;
-  border-left: 3px solid transparent;
+  border-left: 4px solid transparent;
   padding: 0 16px 0 0;
   white-space: pre;
+  transition: background-color 120ms ease;
 }
 
 /* On a phone the code wraps (a hanging indent after the line number) instead of hiding the end
@@ -720,6 +755,48 @@ code {
   cursor: pointer;
 }
 
+/* A pickable line shows an empty radio dot before its number; the read-only code has none, so
+   the difference says "pick here" (design 2026-11-29). */
+.code[role="listbox"] .ln::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 5px 10px 0 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--isl-muted);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.code[role="listbox"] .ln[aria-selected="true"]::before {
+  background: var(--mint);
+  border-color: var(--mint);
+  box-shadow: inset 0 0 0 3px var(--isl);
+}
+
+.code[role="listbox"] .ln.ok::before {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+
+.code[role="listbox"] .ln.ko::before {
+  background: var(--isl-bad);
+  border-color: var(--isl-bad);
+}
+
+.code[role="listbox"] .ln .g {
+  padding-right: 10px;
+}
+
+/* A thumb-sized row on a touch screen. */
+@media (pointer: coarse) {
+  .code[role="listbox"] .ln {
+    padding-block: 10px;
+  }
+}
+
 .ln .g {
   flex: none;
   width: 2.6em;
@@ -730,8 +807,16 @@ code {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .code[role="listbox"]:not([aria-disabled]) .ln:hover {
-    background: rgb(230 237 243 / 0.06);
+  .code[role="listbox"]:not([aria-disabled]) .ln:not([aria-selected="true"]):hover {
+    background: rgb(230 237 243 / 0.12);
+  }
+
+  .code[role="listbox"]:not([aria-disabled]) .ln:not([aria-selected="true"]):hover::before {
+    border-color: var(--mint);
+  }
+
+  .code[role="listbox"]:not([aria-disabled]) .ln:not([aria-selected="true"]):hover .g {
+    color: var(--isl-ink);
   }
 }
 
@@ -742,8 +827,13 @@ code {
 }
 
 .ln[aria-selected="true"] {
-  background: rgb(95 211 180 / 0.14);
+  background: rgb(95 211 180 / 0.22);
   border-left-color: var(--mint);
+}
+
+.ln[aria-selected="true"] .g {
+  color: var(--mint);
+  font-weight: 600;
 }
 
 .ln.ok {

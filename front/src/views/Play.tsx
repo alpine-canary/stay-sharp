@@ -13,6 +13,7 @@ import {
 } from "../api/client";
 import { Choices } from "../components/Choices";
 import { CodeBlock } from "../components/CodeBlock";
+import { LineStep, MissingLine } from "../components/LineStep";
 import { Feedback } from "../components/Feedback";
 import { Link } from "../components/Link";
 import { Squares } from "../components/Squares";
@@ -270,6 +271,7 @@ export function Play({ client, level, mode, relaxed: relaxedPref, challenge, onF
         </h1>
 
         <form id={formId} onSubmit={submit} className="grid gap-4" noValidate>
+          {needsLine && !result && <LineStep line={line} />}
           {question.code &&
             (needsLine ? (
               <CodeBlock
@@ -283,13 +285,11 @@ export function Play({ client, level, mode, relaxed: relaxedPref, challenge, onF
             ) : (
               <CodeBlock code={question.code} language={question.language} />
             ))}
-          {needsLine && !result && (
-            <p className="hint">{line === null ? "Pick a line in the code, then the problem." : `Line ${line} picked.`}</p>
-          )}
 
           <Choices
             name={`q${question.index}`}
             legend={needsLine ? "What is wrong with that line?" : "Your answer"}
+            step={needsLine ? 2 : undefined}
             choices={question.choices}
             value={choice}
             onChange={setChoice}
@@ -302,7 +302,7 @@ export function Play({ client, level, mode, relaxed: relaxedPref, challenge, onF
               <button type="submit" className="btn big" disabled={!ready || busy}>
                 {busy ? "Checking..." : "Check"}
               </button>
-              {needsLine && line === null && <span className="hint">Pick a line first</span>}
+              {needsLine && line === null && <MissingLine />}
             </div>
           )}
         </form>

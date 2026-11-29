@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { ApiError, type AnswerResult, type ApiClient, type PracticeNext } from "../api/client";
 import { Choices } from "../components/Choices";
 import { CodeBlock } from "../components/CodeBlock";
+import { LineStep, MissingLine } from "../components/LineStep";
 import { Feedback } from "../components/Feedback";
 import { Link } from "../components/Link";
 import { DECK_ORDER, LINE_DECKS, deckName, LEVEL_NAMES } from "../decks";
@@ -188,6 +189,7 @@ export function Practice({ client, level, practice, onAnswered }: PracticeProps)
           </h2>
 
           <form onSubmit={submit} className="grid gap-4" noValidate>
+            {needsLine && !result && <LineStep line={line} />}
             {question.code &&
               (needsLine ? (
                 <CodeBlock
@@ -201,13 +203,11 @@ export function Practice({ client, level, practice, onAnswered }: PracticeProps)
               ) : (
                 <CodeBlock code={question.code} language={question.language} />
               ))}
-            {needsLine && !result && (
-              <p className="hint">{line === null ? "Pick a line in the code, then the problem." : `Line ${line} picked.`}</p>
-            )}
 
             <Choices
               name={`practice-${current.attemptId}`}
               legend={needsLine ? "What is wrong with that line?" : "Your answer"}
+              step={needsLine ? 2 : undefined}
               choices={question.choices}
               value={choice}
               onChange={setChoice}
@@ -220,7 +220,7 @@ export function Practice({ client, level, practice, onAnswered }: PracticeProps)
                 <button type="submit" className="btn" disabled={!ready || busy}>
                   {busy ? "Checking..." : "Check"}
                 </button>
-                {needsLine && line === null && <span className="hint">Pick a line first</span>}
+                {needsLine && line === null && <MissingLine />}
               </div>
             )}
           </form>

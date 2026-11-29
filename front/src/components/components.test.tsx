@@ -4,8 +4,16 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Choices } from "./Choices";
 import { CodeBlock, lines } from "./CodeBlock";
+import { LineStep, MissingLine } from "./LineStep";
 import { Squares } from "./Squares";
 import { formatSeconds, Timer } from "./Timer";
+
+const choices = [
+  { id: "AAAAAAAA", text: "One" },
+  { id: "BBBBBBBB", text: "Two" },
+  { id: "CCCCCCCC", text: "Three" },
+  { id: "DDDDDDDD", text: "Four" },
+];
 
 const CODE = "a = 1\nb = 2\nc = a / 0\nprint(c)\n";
 
@@ -50,13 +58,6 @@ describe("CodeBlock", () => {
 });
 
 describe("Choices", () => {
-  const choices = [
-    { id: "AAAAAAAA", text: "One" },
-    { id: "BBBBBBBB", text: "Two" },
-    { id: "CCCCCCCC", text: "Three" },
-    { id: "DDDDDDDD", text: "Four" },
-  ];
-
   it("is a radio group", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
@@ -76,6 +77,36 @@ describe("Choices", () => {
     );
     expect(screen.getByText("Right answer")).toBeInTheDocument();
     expect(screen.getByText("Your answer")).toBeInTheDocument();
+  });
+});
+
+describe("LineStep", () => {
+  it("says to click a line before the code, then which line is picked", () => {
+    const { rerender, container } = render(<LineStep line={null} />);
+    expect(screen.getByText("Click the line that looks wrong.")).toBeTruthy();
+    expect(container.querySelector(".step.done")).toBeNull();
+    rerender(<LineStep line={3} />);
+    expect(screen.getByText("Line 3 picked. Now say what is wrong.")).toBeTruthy();
+    expect(container.querySelector(".step.done")).not.toBeNull();
+  });
+
+  it("flags the missing line next to Check", () => {
+    render(<MissingLine />);
+    expect(screen.getByText("Click a line first").className).toContain("missing");
+  });
+});
+
+describe("Choices as step 2", () => {
+  it("shows its legend with the step number, filled once a choice is made", () => {
+    const { rerender, container } = render(
+      <Choices name="q" legend="What is wrong with that line?" step={2} choices={choices} value={null} onChange={vi.fn()} />,
+    );
+    const legend = container.querySelector("legend");
+    expect(legend?.className).toContain("step");
+    expect(legend?.className).not.toContain("sr-only");
+    expect(legend?.textContent).toBe("2What is wrong with that line?");
+    rerender(<Choices name="q" legend="What is wrong with that line?" step={2} choices={choices} value="AAAAAAAA" onChange={vi.fn()} />);
+    expect(container.querySelector("legend.step.done")).not.toBeNull();
   });
 });
 
